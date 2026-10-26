@@ -4,6 +4,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { getSettings } from "@/lib/data";
 import { IS_DEMO, telHref } from "@/lib/format";
 import { REGIONS } from "@/lib/regions";
+import { AccountLink, MobileMenu } from "./HeaderClient";
 
 const NAV = [{ href: "/", label: "Accueil" }, ...CATEGORIES.map((c) => ({ href: `/${c.slug}.htm`, label: c.label })), { href: "/contact.htm", label: "Contact" }];
 
@@ -49,6 +50,7 @@ export async function Header() {
             </ul>
           </nav>
           <div className="flex items-center gap-2">
+            <AccountLink className="hidden whitespace-nowrap rounded-md px-2.5 py-2 text-[0.9rem] font-semibold text-green-800 hover:bg-green-50 xl:block" />
             {s.phone && (
               <a href={telHref(s.phone)} className="btn btn-brown whitespace-nowrap">
                 <PhoneIcon />
@@ -56,24 +58,7 @@ export async function Header() {
                 <span className="sm:hidden">Appeler</span>
               </a>
             )}
-            <details className="group xl:hidden">
-              <summary className="btn btn-outline cursor-pointer list-none" aria-label="Menu">
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 stroke-current" fill="none" strokeWidth="2">
-                  <path d="M4 7h16M4 12h16M4 17h16" />
-                </svg>
-              </summary>
-              <nav aria-label="Navigation mobile" className="absolute inset-x-0 top-full border-b border-gray-100 bg-white shadow-lg">
-                <ul className="mx-auto max-w-6xl px-4 py-2">
-                  {[...NAV, { href: "/vendre-en-viager.htm", label: "Vendre en viager" }].map((n) => (
-                    <li key={n.href}>
-                      <Link href={n.href} className="block rounded-md px-3 py-3 text-lg hover:bg-green-50">
-                        {n.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </details>
+            <MobileMenu links={[...NAV, { href: "/vendre-en-viager.htm", label: "Vendre en viager" }]} />
           </div>
         </div>
       </header>

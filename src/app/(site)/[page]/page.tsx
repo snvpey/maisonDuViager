@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ContactForm } from "@/components/ContactForm";
+import { FranceMap } from "@/components/FranceMap";
 import { ListingGrid } from "@/components/ListingCard";
 import { ListingView } from "@/components/ListingView";
 import { Pagination } from "@/components/Pagination";
@@ -142,6 +143,10 @@ async function Category({ category, page }: { category: CategorySlug; page: numb
       </div>
       <ListingGrid items={items} />
       <Pagination page={page} pages={pages} href={href} />
+      <section className="mt-14">
+        <h2 className="mb-6 text-2xl font-semibold">{categoryBySlug(category)?.label} par région</h2>
+        <FranceMap category={category} />
+      </section>
     </div>
   );
 }

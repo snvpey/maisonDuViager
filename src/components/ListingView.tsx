@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ContactAdvisor } from "@/components/ContactAdvisor";
 import { ContactForm } from "@/components/ContactForm";
 import { MapEmbed } from "@/components/MapEmbed";
 import { categoryBySlug } from "@/lib/categories";
@@ -97,11 +98,11 @@ export async function ListingView({ l }: { l: Listing }) {
             <dl className="grid grid-cols-2 gap-4 tabular-nums lg:grid-cols-1">
               <div>
                 <dt className="text-sm font-semibold uppercase tracking-wide text-brown-600">Bouquet</dt>
-                <dd className="text-3xl font-semibold text-brown-800">{euros(l.bouquet)}</dd>
+                <dd className="text-2xl font-semibold text-brown-800 sm:text-3xl">{euros(l.bouquet)}</dd>
               </div>
               <div>
                 <dt className="text-sm font-semibold uppercase tracking-wide text-brown-600">Rente</dt>
-                <dd className="text-3xl font-semibold text-brown-800">{l.rente ? <>{euros(l.rente)}<span className="text-base">/mois</span></> : "Sans rente"}</dd>
+                <dd className="text-2xl font-semibold text-brown-800 sm:text-3xl">{l.rente ? <>{euros(l.rente)}<span className="block text-base sm:inline">/mois</span></> : "Sans rente"}</dd>
               </div>
               {l.property_value && (
                 <div className="col-span-2 lg:col-span-1">
@@ -114,7 +115,7 @@ export async function ListingView({ l }: { l: Listing }) {
               {settings.phone && (
                 <a href={telHref(settings.phone)} className="btn btn-brown">Appeler · {settings.phone}</a>
               )}
-              <a href="#conseiller" className="btn btn-primary">Contacter un conseiller</a>
+              <ContactAdvisor listingId={l.id} listingLabel={`${l.label} à ${l.city} — réf. ${l.ref}`} />
             </div>
           </div>
         </aside>

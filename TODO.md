@@ -25,3 +25,11 @@
 - [ ] Mot de passe oublié : configurer l'envoi d'e-mails Supabase (SMTP) si le gérant doit pouvoir réinitialiser seul ; sinon un administrateur recrée le compte.
 - [ ] **Lighthouse mobile** : mesures locales non fiables (machine chargée, indice CPU 321–494 : accueil 61, fiche 34–52 ; accessibilité 100, bonnes pratiques 100). À re-mesurer sur l'URL Vercel avec PageSpeed Insights ; objectif > 90.
 - [ ] Compteurs de la carte : l'ancien site affichait aussi des annonces archivées (ex. IDF 1 370) ; la refonte n'affiche que les annonces en ligne (IDF 429).
+
+## Comptes clients (ajout du 26/10/2026)
+
+- [ ] Production : `npx supabase db push` pour la migration `20261027000000_customers.sql`.
+- [ ] Production : Supabase › Authentication › URL Configuration (Site URL + `/auth/confirm`) et SMTP Resend (voir README, étape 3).
+- [ ] Production : ajouter le paragraphe « Compte client » dans Admin › Pages › Confidentialité (le seed ne met à jour que la base locale).
+- [ ] Admin : pas encore de liste des clients inscrits dans `/admin` (les messages indiquent « client inscrit »). À ajouter si l'agence veut exploiter les profils acheteurs.
+- [ ] Mot de passe oublié pour les clients : pas encore de page dédiée.

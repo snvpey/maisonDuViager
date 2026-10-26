@@ -127,8 +127,13 @@ export const getListing = cache(async (ref: string): Promise<Listing | null> => 
   return data;
 });
 
-export const regionCounts = cache(async (): Promise<Record<string, number>> => {
-  const { data, error } = await publicClient().from("region_counts").select("region, total");
+/** Annonces en ligne par région, toutes catégories ou une seule. */
+export const regionCounts = cache(async (category?: CategorySlug): Promise<Record<string, number>> => {
+  let q = publicClient().from("region_counts").select("region, total");
+  if (category) q = q.eq("category", category);
+  const { data, error } = await q;
   if (error) throw error;
-  return Object.fromEntries(data.map((r) => [r.region, r.total]));
+  const counts: Record<string, number> = {};
+  for (const r of data) counts[r.region] = (counts[r.region] ?? 0) + r.total;
+  return counts;
 });

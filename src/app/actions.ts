@@ -2,6 +2,7 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { sessionClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/service";
 
 export type FormState = { ok?: boolean; error?: string; fields?: Record<string, string>; values?: Record<string, string> };
@@ -33,25 +34,59 @@ export async function sendMessage(_: FormState, f: FormData): Promise<FormState>
   // Pot de miel : champ invisible rempli = robot. On répond « envoyé » sans rien enregistrer.
   if (v("website", 200)) return { ok: true };
 
+  const error = await store(data);
+  return error ? { error, values } : { ok: true };
+}
+
+type NewMessage = { name: string; email: string; phone: string; postal_code: string; subject: string; message: string; listing_id: number | null; customer_id?: string };
+
+/** Message envoyé « avec mon compte » depuis une fiche : coordonnées reprises du profil client. */
+export async function sendWithAccount(listingId: number, text: string): Promise<{ ok?: boolean; error?: string }> {
+  const supabase = await sessionClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Votre session a expiré : reconnectez-vous." };
+  const { data: c } = await supabase.from("customers").select("*").eq("id", user.id).maybeSingle();
+  if (!c) return { error: "Aucun profil client n'est associé à ce compte." };
+  const message = text.trim().slice(0, 5000);
+  if (message.length < 10) return { error: "Votre message doit faire au moins 10 caractères." };
+  const { data: listing } = await supabase.from("listings").select("id, ref, label, city").eq("id", listingId).maybeSingle();
+  if (!listing) return { error: "Annonce introuvable." };
+  const error = await store({
+    name: `${c.first_name} ${c.last_name}`,
+    email: c.email,
+    phone: c.phone,
+    postal_code: c.postal_code,
+    subject: `Annonce réf. ${listing.ref} — ${listing.label} ${listing.city} (client inscrit)`,
+    message,
+    listing_id: listing.id,
+    customer_id: c.id,
+  });
+  return error ? { error } : { ok: true };
+}
+
+/** Limite par IP (5 messages / 10 min), enregistrement avec la clé service, e-mail à l'agence. Renvoie un message d'erreur ou null. */
+async function store(data: NewMessage): Promise<string | null> {
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "inconnue";
   const ip_hash = createHash("sha256").update(ip + (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "")).digest("hex").slice(0, 32);
   const db = serviceClient();
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
   const { count } = await db.from("messages").select("id", { count: "exact", head: true }).eq("ip_hash", ip_hash).gte("created_at", since);
-  if ((count ?? 0) >= MAX_PER_10_MIN) return { error: "Trop de messages envoyés. Réessayez dans quelques minutes ou appelez-nous.", values };
+  if ((count ?? 0) >= MAX_PER_10_MIN) return "Trop de messages envoyés. Réessayez dans quelques minutes ou appelez-nous.";
 
   const { error } = await db.from("messages").insert({ ...data, ip_hash });
   if (error) {
-    console.error("sendMessage", error);
-    return { error: "Le message n'a pas pu être envoyé. Réessayez ou appelez-nous.", values };
+    console.error("store message", error);
+    return "Le message n'a pas pu être envoyé. Réessayez ou appelez-nous.";
   }
   await notify(data).catch((e) => console.error("notify", e));
-  return { ok: true };
+  return null;
 }
 
 /** E-mail à l'agence via Resend, si RESEND_API_KEY et NOTIFY_EMAIL sont définis. Le message reste dans l'admin dans tous les cas. */
-async function notify(m: { name: string; email: string; phone: string; subject: string; message: string; listing_id: number | null }) {
+async function notify(m: NewMessage) {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.NOTIFY_EMAIL;
   if (!key || !to) return;

@@ -5,6 +5,7 @@ Refonte de https://www.la-maison-du-viager.fr : même contenu, mêmes URLs, desi
 - Audit du site d'origine : [AUDIT.md](AUDIT.md)
 - Direction graphique : [DESIGN.md](DESIGN.md)
 - Informations manquantes : [TODO.md](TODO.md)
+- Fonctionnement du code, stack et services : [ARCHITECTURE.md](ARCHITECTURE.md)
 
 **Stack** : Next.js 15 (App Router) + TypeScript + Tailwind CSS 4, Supabase (Postgres, authentification, stockage des images), déploiement Vercel.
 
@@ -41,17 +42,30 @@ L'import lit le site public à raison d'une page toutes les 300 ms et met le ré
 
 ## Déploiement
 
-1. Créer un projet sur supabase.com, puis appliquer le schéma et le contenu :
+1. Créer un projet sur supabase.com, puis appliquer le schéma et le contenu (sans `<` ni `>` autour de la référence, visible dans l'URL du tableau de bord) :
    ```bash
-   npx supabase link --project-ref <ref>
-   npx supabase db push
-   psql "<URL de connexion Supabase>" -f supabase/seed.sql
+   npx supabase login
+   npx supabase link --project-ref gdwznukjwfaodlpsfdkc
+   npx supabase db push --include-seed
    ```
-2. Importer les annonces et créer le premier administrateur avec les deux scripts ci-dessus, en pointant `.env.local` vers le projet distant.
-3. Sur vercel.com, importer le dépôt, renseigner les variables d'environnement, déployer.
+   Pour les migrations ajoutées ensuite : `npx supabase db push` (sans `--include-seed`, sinon les textes initiaux seraient réinsérés).
+2. Créer `.env.production.local` (clés de Project Settings › API), puis importer les annonces et créer le premier administrateur :
+   ```bash
+   node --env-file=.env.production.local scripts/import-listings.mjs
+   node --env-file=.env.production.local scripts/create-admin.mjs vous@exemple.fr "mot-de-passe"
+   ```
+   Dans PowerShell, mettez le mot de passe entre **apostrophes** `'…'` : entre guillemets `"…"`, le caractère `` ` `` est supprimé.
+
+   **Attention** : `next build` / `next start` lancés en local chargent automatiquement `.env.production.local`, donc la base **en ligne**. Pour tester la version de production en local sur la base locale : `node --env-file=.env.local node_modules/next/dist/bin/next build` (idem pour `start`).
+3. **Comptes clients** (Supabase › Authentication) :
+   - *URL Configuration* : Site URL = l'URL du site (Vercel ou domaine), et ajouter `https://<url-du-site>/auth/confirm` dans *Redirect URLs*.
+   - *Sign In / Providers › Email* : laisser « Confirm email » activé ; mot de passe 8 caractères minimum.
+   - *SMTP Settings* : brancher Resend (hôte `smtp.resend.com`, port 465, utilisateur `resend`, mot de passe = clé API Resend, expéditeur sur un domaine vérifié). Le service d'e-mail par défaut de Supabase est limité à quelques envois par heure.
+   - Facultatif, pour que le lien marche depuis un autre appareil que celui de l'inscription : *Emails › Confirm signup*, remplacer le lien par `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/mon-compte`.
+4. Sur vercel.com, importer le dépôt, renseigner les variables d'environnement, déployer.
    - **Démo** : projet nommé par ex. `la-maison-du-viager-demo` (URL `la-maison-du-viager-demo.vercel.app`), `NEXT_PUBLIC_DEMO=1`. Ne jamais la présenter comme le site officiel.
    - **Site officiel** : `NEXT_PUBLIC_DEMO` absent, domaine `www.la-maison-du-viager.fr` ajouté dans Vercel, `NEXT_PUBLIC_SITE_URL=https://www.la-maison-du-viager.fr`.
-4. Avant la bascule officielle : copier les photos dans Supabase Storage (voir TODO.md), compléter les mentions légales, soumettre `/sitemap.xml` dans Google Search Console.
+5. Avant la bascule officielle : copier les photos dans Supabase Storage (voir TODO.md), compléter les mentions légales, soumettre `/sitemap.xml` dans Google Search Console.
 
 ## Création du premier compte administrateur
 
@@ -92,5 +106,9 @@ Pour l'accueil et les pages : *Enregistrer le brouillon* garde vos changements s
 **Coordonnées et horaires** (administrateurs) : téléphone, adresse, horaires, **fermetures exceptionnelles** (un bandeau s'affiche automatiquement pendant la période), réseaux sociaux, lien de prise de rendez-vous, identifiant Google Analytics.
 
 **Utilisateurs** (administrateurs) : créez un compte *Éditeur* (annonces, pages, messages) ou *Administrateur* (tout).
+
+**Messages de clients inscrits** : l'objet se termine par « (client inscrit) » ; les coordonnées viennent de leur compte.
+
+**Espace client (visiteurs)** : les visiteurs peuvent créer un compte (`/mon-compte/inscription`) avec leurs coordonnées, leur recherche et un message prédéfini. Sur une annonce, « Contacter un conseiller » leur propose alors « Avec mon compte » (envoi en un clic, message prédéfini ou personnalisé) ou « Manuellement » (formulaire en bas de page). Ils peuvent modifier ou supprimer leur compte dans `/mon-compte`.
 
 Toute suppression demande une confirmation. En cas d'erreur, un message en rouge explique quoi corriger ; vos saisies sont conservées.
