@@ -44,3 +44,6 @@ scripts/.cache/
 
 # IDE
 .idea/
+
+# Notes personnelles (identifiants)
+*.local.md
