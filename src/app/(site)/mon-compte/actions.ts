@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
+import { setFlash } from "@/lib/flash";
 import { SITE_URL } from "@/lib/format";
 import { REGIONS } from "@/lib/regions";
 import { sessionClient } from "@/lib/supabase/server";
@@ -64,14 +65,20 @@ export async function signUp(_: AccountState, f: FormData): Promise<AccountState
     await serviceClient().auth.admin.deleteUser(data.user.id);
     return { error: "Inscription impossible pour le moment. Réessayez." };
   }
-  if (data.session) redirect("/mon-compte?bienvenue=1"); // confirmation e-mail désactivée
+  if (data.session) {
+    // confirmation e-mail désactivée : compte directement actif
+    await setFlash(`Compte créé. Bienvenue, ${profile.first_name} !`);
+    redirect("/mon-compte");
+  }
   return { ok: `Presque terminé : cliquez sur le lien envoyé à ${email} pour activer votre compte.` };
 }
 
 export async function signIn(_: AccountState, f: FormData): Promise<AccountState> {
   const supabase = await sessionClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: String(f.get("email") ?? "").trim(), password: String(f.get("password") ?? "") });
+  const { data, error } = await supabase.auth.signInWithPassword({ email: String(f.get("email") ?? "").trim(), password: String(f.get("password") ?? "") });
   if (error) return { error: error.code === "email_not_confirmed" ? "Confirmez d'abord votre adresse avec le lien reçu par e-mail." : "E-mail ou mot de passe incorrect." };
+  const { data: c } = await supabase.from("customers").select("first_name").eq("id", data.user.id).maybeSingle();
+  await setFlash(c ? `Bonjour ${c.first_name}, vous êtes connecté.` : "Vous êtes connecté.");
   const next = String(f.get("next") ?? "");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/mon-compte");
 }
@@ -95,6 +102,7 @@ export async function updateProfile(_: AccountState, f: FormData): Promise<Accou
 
 export async function signOut() {
   await (await sessionClient()).auth.signOut();
+  await setFlash("Vous êtes déconnecté. À bientôt !");
   redirect("/");
 }
 
@@ -103,5 +111,6 @@ export async function deleteAccount() {
   const { supabase, user } = await currentUser();
   await supabase.auth.signOut(); // d'abord : efface les cookies de session tant que le compte existe
   await serviceClient().auth.admin.deleteUser(user.id);
-  redirect("/?compte-supprime=1");
+  await setFlash("Votre compte et vos données personnelles ont bien été supprimés.");
+  redirect("/");
 }

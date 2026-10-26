@@ -228,11 +228,15 @@ Les Server Actions de Next.js vérifient aussi l'origine de la requête (protect
 
 1. **Inscription** (`mon-compte/actions.ts › signUp`) : validation serveur, `supabase.auth.signUp` avec la session (cookies), puis création de la ligne `customers` avec la clé service (le compte n'est pas encore confirmé, il ne peut donc pas l'écrire lui-même). Si cette création échoue, le compte Auth est supprimé pour ne pas laisser de compte orphelin.
 2. **Confirmation** : Supabase envoie un e-mail ; le lien arrive sur `/auth/confirm`, qui valide le code (`exchangeCodeForSession` ou `verifyOtp`) et ouvre la session.
-3. **En-tête** : `AccountLink` (`components/HeaderClient.tsx`) vérifie la session dans le navigateur à chaque changement de page. Les pages publiques restent ainsi en cache, identiques pour tous les visiteurs.
-4. **Bouton conseiller** (`components/ContactAdvisor.tsx`) : si l'utilisateur connecté a une fiche `customers`, le bouton se dédouble (animation CSS `ease-in` via `@starting-style`, désactivée si le visiteur limite les animations). « Avec mon compte » ouvre un `<dialog>` natif et appelle `sendWithAccount`, qui relit la fiche côté serveur (le navigateur n'envoie que le texte et l'annonce) puis passe par les mêmes contrôles anti-spam que le formulaire.
-5. **Suppression** : déconnexion puis suppression du compte Auth (la fiche `customers` suit en cascade, les messages restent avec `customer_id` vide).
+3. **En-tête** : la pastille en haut à gauche (`AccountChip`, `components/HeaderClient.tsx`) affiche le prénom ou « Se connecter ». Elle vérifie la session dans le navigateur à chaque changement de page : les pages publiques restent ainsi en cache, identiques pour tous les visiteurs.
+4. **Notifications** : les actions serveur (connexion, déconnexion, inscription, confirmation, suppression) déposent un message dans un cookie éphémère (`lib/flash.ts`) ; `components/Toaster.tsx` l'affiche en haut de la page suivante puis l'efface.
+5. **Lien de confirmation** : Supabase confirme l'adresse dès le clic. `/auth/confirm` ouvre ensuite la session si le lien est ouvert dans le navigateur de l'inscription ; sinon il renvoie vers la connexion avec « Adresse confirmée ». Un lien expiré ou déjà utilisé arrive avec `error_code` et affiche une erreur.
+6. **Bouton conseiller** (`components/ContactAdvisor.tsx`) : si l'utilisateur connecté a une fiche `customers`, le bouton se dédouble (animation CSS `ease-in` via `@starting-style`, désactivée si le visiteur limite les animations). « Avec mon compte » ouvre un `<dialog>` natif et appelle `sendWithAccount`, qui relit la fiche côté serveur (le navigateur n'envoie que le texte et l'annonce) puis passe par les mêmes contrôles anti-spam que le formulaire.
+7. **Suppression** : déconnexion puis suppression du compte Auth (la fiche `customers` suit en cascade, les messages restent avec `customer_id` vide).
 
 Le mode aperçu (`/api/preview`) vérifie le rôle équipe : un client connecté ne peut pas voir les brouillons.
+
+**Animations** : transitions `ease-out` à l'apparition (pages via `app/(site)/template.tsx`, menu, fenêtres, notifications, survol des cartes) et `ease-in` à la disparition (notifications). Toutes sont coupées si le visiteur a activé « réduire les animations » (`globals.css`).
 
 ## 11. SEO, accessibilité, RGPD
 

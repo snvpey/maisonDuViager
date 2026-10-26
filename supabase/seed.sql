@@ -1,7 +1,7 @@
 -- Contenu initial repris du site actuel (orthographe corrigée). Les annonces sont importées par scripts/import-listings.mjs.
 
 insert into public.settings (id, phone, email, address, postal_code, city) values
-  (1, '01 43 43 43 77', '', '53 rue du Sahel', '75012', 'Paris');
+  (1, '88 88 88 88 88', '', '53 rue du Sahel', '75012', 'Paris');
 
 insert into public.pages (key, path, label, h1, meta_title, meta_description, body) values
 ('home', '/', 'Accueil', 'Acheter et vendre en viager',

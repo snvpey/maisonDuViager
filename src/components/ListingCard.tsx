@@ -6,10 +6,10 @@ import { euros, listingPath, photoUrl } from "@/lib/format";
 export function ListingCard({ l, priority = false }: { l: Listing; priority?: boolean }) {
   const photo = l.listing_photos[0];
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm transition hover:shadow-md">
+    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-[4/3] bg-gray-100">
         {photo ? (
-          <Image src={photoUrl(photo.path)} alt={photo.alt} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover" priority={priority} />
+          <Image src={photoUrl(photo.path)} alt={photo.alt} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-105" priority={priority} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-brown-600">Photo à venir</div>
         )}

@@ -4,7 +4,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { getSettings } from "@/lib/data";
 import { IS_DEMO, telHref } from "@/lib/format";
 import { REGIONS } from "@/lib/regions";
-import { AccountLink, MobileMenu } from "./HeaderClient";
+import { AccountChip, MobileMenu } from "./HeaderClient";
 
 const NAV = [{ href: "/", label: "Accueil" }, ...CATEGORIES.map((c) => ({ href: `/${c.slug}.htm`, label: c.label })), { href: "/contact.htm", label: "Contact" }];
 
@@ -33,6 +33,11 @@ export async function Header() {
           {s.closures.filter((c) => isNowWithin(c.from, c.to)).map((c) => `Fermeture exceptionnelle : ${c.label} (du ${frDate(c.from)} au ${frDate(c.to)})`).join(" · ")}
         </p>
       )}
+      <div className="border-b border-gray-100 bg-green-50">
+        <div className="mx-auto flex min-h-11 max-w-6xl items-center px-4 py-1">
+          <AccountChip />
+        </div>
+      </div>
       <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <Link href="/" className="shrink-0">
@@ -50,7 +55,6 @@ export async function Header() {
             </ul>
           </nav>
           <div className="flex items-center gap-2">
-            <AccountLink className="hidden whitespace-nowrap rounded-md px-2.5 py-2 text-[0.9rem] font-semibold text-green-800 hover:bg-green-50 xl:block" />
             {s.phone && (
               <a href={telHref(s.phone)} className="btn btn-brown whitespace-nowrap">
                 <PhoneIcon />

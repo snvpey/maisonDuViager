@@ -7,14 +7,13 @@ import { deleteAccount, signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Mon compte | La Maison du Viager", robots: { index: false } };
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ bienvenue?: string }> }) {
+export default async function AccountPage() {
   const supabase = await sessionClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/mon-compte/connexion");
   const { data: customer } = await supabase.from("customers").select("*").eq("id", user.id).maybeSingle();
-  const { bienvenue } = await searchParams;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -25,7 +24,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </form>
       </div>
       <p className="mt-2 text-brown-600">{user.email}</p>
-      {bienvenue && <p role="status" className="mt-4 rounded-md bg-green-50 p-3 font-semibold text-green-800">Bienvenue ! Votre compte est créé.</p>}
       {customer ? (
         <div className="mt-8 rounded-xl border border-gray-100 p-5 sm:p-8">
           <ProfileForm customer={customer as Customer} />

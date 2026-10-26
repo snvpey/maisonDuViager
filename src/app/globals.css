@@ -17,6 +17,15 @@
 
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-source-serif), Georgia, serif;
+
+  /* Apparition des pages (ease-out) */
+  --animate-fade-up: fade-up 0.45s ease-out both;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
 }
 
 @layer base {
@@ -32,6 +41,12 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -67,7 +82,13 @@ h3 {
   border-radius: 0.5rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out,
+    transform 0.15s ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
 }
 /* Vert principal : texte noir (6,4:1) car le blanc ne donne que 3,3:1. */
 @utility btn-primary {

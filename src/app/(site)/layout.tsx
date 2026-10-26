@@ -1,5 +1,6 @@
 import { CookieConsent } from "@/components/CookieConsent";
 import { Footer, Header, MobileCallBar } from "@/components/SiteChrome";
+import { Toaster } from "@/components/Toaster";
 import { draftMode } from "next/headers";
 import { getSettings } from "@/lib/data";
 import { SITE_URL, telHref } from "@/lib/format";
@@ -41,6 +42,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </main>
       <Footer />
       <MobileCallBar />
+      <Toaster />
       {/^G-[A-Z0-9]+$/.test(s.ga_id) && <CookieConsent gaId={s.ga_id} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </>

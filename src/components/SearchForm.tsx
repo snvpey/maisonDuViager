@@ -40,7 +40,7 @@ export function SearchForm({ initial, compact = false }: { initial?: Partial<Sea
       </div>
       <details className="mt-3" open={detailed}>
         <summary className="cursor-pointer py-1 text-sm font-semibold text-green-800">Recherche détaillée</summary>
-        <div className={"mt-3 grid gap-3 " + (compact ? "" : "sm:grid-cols-2 lg:grid-cols-4")}>
+        <div className={"mt-3 grid animate-fade-up gap-3 " + (compact ? "" : "sm:grid-cols-2 lg:grid-cols-4")}>
           <div>
             <label htmlFor={id + "type"} className="mb-1 block text-sm font-semibold">Type de bien</label>
             <select id={id + "type"} name="type" defaultValue={initial?.category ?? ""} className="field">

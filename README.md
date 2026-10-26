@@ -25,6 +25,7 @@ node --env-file=.env.local scripts/import-listings.mjs     # importe les annonce
 node --env-file=.env.local scripts/create-admin.mjs vous@exemple.fr "mot-de-passe-de-12-caracteres"
 npm run dev                                               # http://localhost:3000 — admin : /admin
 npm test                                                  # tests des URLs de recherche
+node --env-file=.env.local scripts/mask-phones.mjs        # démo : remplace tous les numéros par 88 88 88 88 88 (à relancer après un import)
 ```
 
 L'import lit le site public à raison d'une page toutes les 300 ms et met le résultat en cache dans `scripts/.cache/` ; relancé, il met à jour les annonces existantes (clé : référence).

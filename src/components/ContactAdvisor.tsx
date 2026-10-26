@@ -62,7 +62,7 @@ export function ContactAdvisor({ listingId, listingLabel }: { listingId: number;
       <dialog
         ref={dialog}
         aria-labelledby="advisor-title"
-        className="m-auto w-[min(36rem,calc(100%-2rem))] rounded-xl p-0 shadow-2xl backdrop:bg-black/50"
+        className="m-auto w-[min(36rem,calc(100%-2rem))] rounded-xl p-0 shadow-2xl transition duration-200 ease-out backdrop:bg-black/50 open:starting:scale-95 open:starting:opacity-0"
       >
         <AccountMessage key={opened} profile={profile} listingId={listingId} listingLabel={listingLabel} onClose={() => dialog.current?.close()} />
       </dialog>
